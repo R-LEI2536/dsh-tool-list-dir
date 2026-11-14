@@ -70,6 +70,18 @@
 - [x] 版本与文档：`0.4.1` → `0.4.2`，CHANGELOG / 两个 README / LESSONS 同步
 - 收尾动作（本提交后执行）：`npm publish` 0.4.2；push `main` 与 annotated tag `v0.4.2`
 
+## 4e. 升级 0.4.3（DSH 0.2.2-rc.3）✅
+依据：`../deepseek-harness/DSH-0.2.2-rc.3-插件升级指南.md`（rc.1 → rc.3 走廊；本插件条目在 §4.5）。
+- [x] §3 必修清单逐条核对：纯 host 工具插件，指南 §2 Step 4 的废弃/改名符号词表（`useAnchoredPosition`/`AnchoredPositionOptions`/`getAnchorRect`、`spawn_teammate`、`agent_id`、`listBundles`/`updatable`/`updateBundle`、`SessionProjectionStateMap`/`cachedSnapshot`、三个已删 composition skill 名、`ParentAgent`/`isOwnedBy`/`interruptByParent`、`SandboxUnsupportedPolicyError`/`LlmErrorCode`/`officeToPdf`、`dsh-invariants`、`dsh-deepseek-model-label-1017`）在 `src/`、`test/`、`cordis.patch.yml` 命中 0 条。不可能是命中面：本插件没有 client/analytics/slot/菜单/窗口拖动面，不替换 `tools` 行，不在提示词里写 Team/子代理工具名，不 import 沙箱/LLM/Office/plugin-manager，不子类化 loader 内部。
+- [x] devDeps 精确抬到 `0.2.2-rc.3`（`dsh-tools`/`dsh-fs`/`dsh-system-prompt`/`dsh-working-directory`），用 `pnpm install --config.minimumReleaseAge=0 --store-dir=.pnpm-cache/v11` 重生成 lockfile（rc.3 发布于 2026-11-13T07:45Z，本次安装距其不足 24 小时，落在 pnpm 11 默认 1440 分钟 release-age 窗口内，故显式关窗口、不依赖默认处理；本仓用一次性命令行参数，不新增 `pnpm-workspace.yaml`）。lockfile 里整条 `@deepseek-ai/dsh-*` 闭包都解析到 rc.3（`0.2.2-rc.1` 命中 0 次）。
+- [x] peer 保持 `^0.2.1-rc.1` 不动（admit `0.2.1-rc.1` 起到整个 0.2.2 线的预发布，`0.2.2-alpha.*`/`0.2.2-rc.*` 均通过；更早的 `0.2.1-alpha.*` 在范围下限之下被拒）；cordis `^4.0.5` / schemastery `^3.18.5` 与 dev 精确钉 `4.1.0` / `3.19.0` 也不需改 —— 指南 §1.3 记录 rc.3 底座与 rc.1 相同（cordis 4.1.0 / schemastery 3.19.0 / loader 1.1.0）。
+- [x] 用 rc.3 声明重新 `tsc`：`lib/` 与 0.4.2 逐字节相同（`git diff -- lib` 为空），源码无需改动。指南 §8.3 的待确认项“`dsh-tool-list-dir` 的零源码改动需在 rc.3 上真实 `tsc` 定死”由此关闭。
+- [x] 兼容门实算：用目标树自带 `packages/boot/app-boot/lib/index.js` 的 `evaluatePluginCompatibility(manifest, {}, '0.2.2-rc.3')` 判定 **compatible**（内置 semver 7.8.5）。对照组：peer 精确钉 `0.2.2-rc.1` 在 rc.3 上被拒、`0.2.0-rc.2` 运行时被拒、裸 `^0.2.1` 在 `0.2.1-rc.5` 上被拒；`0.2.1-rc.5` 与 `0.2.2-rc.1` 运行时均通过（宽 peer 范围的意义）。
+- [x] `pnpm test` 9/9 通过（pretest 先 tsc）；`pnpm peers check` 无告警；Node v24.18.0，满足 `engines.node >=24.9.0`。
+- [x] 版本与文档：`0.4.2` → `0.4.3`，CHANGELOG / 两个 README / TODO / LESSONS 同步
+- [x] 部署提醒记入文档：自建 composition（非默认 `dsh-base`）要确认执行器行 `tool-executor-native` 存在，否则工具无执行器（指南 §4.5）。
+- 收尾动作（本提交后执行）：push `main` 与 annotated tag `v0.4.3`；`npm publish` 0.4.3。
+
 ## 5. 遗留
 - [ ] 修正 `CHANGELOG.md` 中引用的 `v0.1.0`、`v0.2.0`：这两个 tag 从不存在，对应的 compare 链接会 404。修法未定 —— 要么回溯补 tag，要么改掉链接指向。
 

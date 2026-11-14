@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - 2026-11-14
+
+### Changed
+- Dev dependencies now pin the DSH `0.2.2-rc.3` cohort: `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-fs`, `@deepseek-ai/dsh-system-prompt` and `@deepseek-ai/dsh-working-directory` moved from exact `0.2.2-rc.1` to exact `0.2.2-rc.3`, and `pnpm-lock.yaml` was regenerated with `pnpm install --config.minimumReleaseAge=0 --store-dir=.pnpm-cache/v11`. The release-age override is deliberate: rc.3 was published less than 24 hours before this install (`2026-11-13T07:45Z`), inside pnpm 11's default 1440-minute window, so the install passed `--config.minimumReleaseAge=0` (upgrade guide §2 Step 1) instead of relying on the default release-age handling. The regenerated lockfile was then verified to resolve the **whole** `@deepseek-ai/dsh-*` closure at `0.2.2-rc.3`, not only the four direct dev pins.
+- `src/` is **unchanged**, and the rebuilt `lib/` is byte-identical to 0.4.2 (`git diff -- lib` is empty). The rc.1 → rc.3 corridor's changed surfaces (most breaking; the `hoc` slot kind and structured approval `error.info` are additive) — CSS anchored menus (`useAnchoredPosition` / `AnchoredPositionOptions` / `Menu.getAnchorRect`), `ProcessActivity.context`, macOS window-drag regions, session-header menus, the Team/subagent tool rewrite (`spawn_teammate` removal, `agent_id` → `agent`, the new `list_agents` row format, `team_task_*` owner names), `subagent/catalog` v3, the skill directory collapsing to `dsh-doc`, agent runtime ownership, the subagent service API, sandbox / web-search / LLM-error / PTC / plugin-manager `updatable` → `update` / `Session.append` overloads, and the Office, CUA, Forge, terminal and account rewrites — are all surfaces this single host tool plugin never touches. It consumes only `defineTool`, `ctx.tools.register`, `ctx.fs.resolve` / `listDir`, `ctx.systemPrompt.section` and `ctx.workingDirectory.ensure`; the upgrade guide's §4.5 records all five as unchanged and its §5 independently lists `defineTool` / `ctx.tools.register` and `systemPrompt.section` as unchanged, and the guide's §8.3 open question ("is zero source change really true against rc.3?") is now closed by an executed `tsc` against the rc.3 declarations.
+- The guide's removed/renamed symbol list (its §2 Step 4: `useAnchoredPosition` / `AnchoredPositionOptions` / `getAnchorRect`, `spawn_teammate`, `agent_id`, `listBundles` / `updatable` / `updateBundle`, `SessionProjectionStateMap` / `cachedSnapshot`, the three retired composition skill names, `ParentAgent` / `isOwnedBy` / `interruptByParent`, `SandboxUnsupportedPolicyError` / `LlmErrorCode` / `officeToPdf`, `dsh-invariants`, `dsh-deepseek-model-label-1017`) was grepped across `src/`, `test/` and `cordis.patch.yml`: **zero matches**. This plugin has no client, analytics, slot, menu or window-drag surface, does not replace a `tools` row, names no Team/subagent tools in its prompt text, imports no sandbox / LLM / Office / plugin-manager surface, and subclasses no loader internals — so none of those names can be a hit here.
+- Deployment note: if this plugin is mounted in a hand-built composition instead of the default `dsh-base` (which mounts `tool-executor-native`), confirm the executor row is present — without it the registered tool has nothing to execute it (upgrade guide §4.5).
+
+### Compatibility
+- Peer ranges are deliberately **unchanged** at `^0.2.1-rc.1` for the four dsh peers. That range admits every prerelease from `0.2.1-rc.1` onward through the whole `0.2.2` line (`0.2.2-alpha.*` and `0.2.2-rc.*` both pass; the earlier `0.2.1-alpha.*` sit below the range's lower bound and are rejected), so one released artifact keeps working on both a `0.2.2-rc.1` and a `0.2.2-rc.3` host; an exact peer pin would only ever satisfy the one runtime it names.
+- Verified against the gate implementation shipped by the **target tree itself**: `evaluatePluginCompatibility(manifest, {}, '0.2.2-rc.3')` from `deepseek-harness-dsh-v0.2.2-rc.3/packages/boot/app-boot/lib/index.js` (bundled `semver` 7.8.5) returns `undefined`, i.e. compatible.
+- Controls prove the gate is not tautological: a peer pinned to exact `0.2.2-rc.1` is **rejected** at runtime `0.2.2-rc.3`; a `0.2.0-rc.2` runtime is **rejected**; and a bare `^0.2.1` peer is **rejected** at `0.2.1-rc.5`. Runtimes `0.2.1-rc.5` and `0.2.2-rc.1` both **pass**, which is exactly what the wide peer range buys.
+- `pnpm test` (whose `pretest` runs `tsc` first) passes 9/9 on the rebuilt `lib/`; the suite drives a fake cordis context, so it exercises the artifact rather than an rc.3 host, and `pnpm peers check` reports no peer issues. Built and tested on Node v24.18.0; DSH `0.2.2` keeps `engines.node` at `>=24.9.0`.
+- **Host first, plugin second.** A `0.2.2-rc.3` host admits this row; any runtime older than `0.2.1-rc.1` (for example `0.2.1-alpha.5` or `0.2.0-rc.2`) is rejected by the gate, so its profile row would be disabled. No session or SQLite migration is involved (Session format stays 4, SQLite schema stays 1).
+
 ## [0.4.2] - 2026-11-05
 
 ### Changed
@@ -134,6 +149,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MIT License
 - README in English and Chinese
 
+[0.4.3]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.3.3...v0.4.0

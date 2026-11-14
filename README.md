@@ -1,6 +1,6 @@
 # dsh-tool-list-dir
 
-**Version 0.4.2**
+**Version 0.4.3**
 
 [中文](./README.zh.md)
 
@@ -222,7 +222,7 @@ These two cases are deliberately distinct. Without the second wording the model 
 - `@deepseek-ai/dsh-working-directory`: Session working directory (resolves a relative `path`)
 - `@deepseek-ai/schemastery`: Configuration schema validation
 
-Requires a DSH `0.2.1-rc.1` runtime or later `0.2.x` prerelease; built, typechecked and tested against `0.2.2-rc.1`. Verified with the compatibility function shipped by the installed `0.2.1-rc.5` host, evaluated with runtime `0.2.2-rc.1`: this manifest is compatible, and the plugin row is disabled on a `0.2.0-rc.2` host. DSH `0.2.2` raises its Node floor to `>=24.9.0`, so build on Node 24.9 or newer (this release was built with Node v24.18.0).
+Requires a DSH `0.2.1-rc.1` runtime or later `0.2.x` prerelease. **Built and typechecked** against the `0.2.2-rc.3` declarations; the 9/9 smoke tests run on the rebuilt `lib/` through a fake cordis context, so they do not load an rc.3 host. Verified with the `evaluatePluginCompatibility` function shipped by the `0.2.2-rc.3` source tree itself, evaluated at runtime `0.2.2-rc.3`: this manifest is compatible. The controls behave as they should — a peer pinned to exact `0.2.2-rc.1` is rejected at `0.2.2-rc.3`, and any runtime older than `0.2.1-rc.1` (e.g. `0.2.1-alpha.5` or `0.2.0-rc.2`) is rejected by the gate, so its profile row would be disabled — while `0.2.1-rc.5` and `0.2.2-rc.1` runtimes both pass. If you mount the plugin in a hand-built composition instead of `dsh-base`, keep an executor row (`tool-executor-native`): without one the tool is registered but has nothing to run it. DSH `0.2.2` keeps its Node floor at `>=24.9.0`, so build on Node 24.9 or newer (this release was built with Node v24.18.0).
 
 ## Development
 

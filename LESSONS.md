@@ -75,8 +75,12 @@
 - **兼容门表要按运行时版本读，不能按结论抄。** 指南 §1.1 把 `^0.2.1` / `~0.2.1` / `>=0.2.1` 在 `0.2.2-rc.1` 运行时下也标成 ❌；用真实函数实算，三门**全部通过**——`0.2.2-rc.1` 数值上高于 `0.2.1`，`includePrerelease: true` 只负责不再排除预发布。这三门在任何低于 `0.2.1` 的运行时上被拒（实测 `0.2.1-rc.5`、`0.2.0-rc.2` 都拒）。**门禁结论一律以 `evaluatePluginCompatibility` 的实跑为准**，指南表格只在它跑不了的时候作参考。
 - **DSH 0.2.2 起 `engines.node` 是 `>=24.9.0`**（0.2.1 是 `^22.19.0 || >=24.0.0`）。构建/CI 不能再指望 Node 22。
 - **宿主还没升级时也能验门禁**：用宿主自带 `@deepseek-ai/dsh-app-boot` 的 `evaluatePluginCompatibility(manifest, {}, '<目标版本>')` 显式传目标 runtime。0.4.2 在 rc.5 宿主上验了 `0.2.2-rc.1`；rc.1 树里同一文件的谓词只有一行 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })`，与 rc.5 逐字相同。
-- **复算门禁要用宿主自带的 semver（当前 7.8.6）。** npm 自带的 semver 7.8.1 对 `satisfies('0.2.1-rc.5', '^0.2.1', { includePrerelease: true })` 返回 `true`，宿主自带的 7.8.6 返回 `false`；拿错版本会得出"`^0.2.1` 能过门"的错误结论。宿主自带的 semver 可以用 `createRequire(<dsh>/lib/bin.js)` 解析到。
-- **host 工具插件的 rc 升级通常只是依赖对齐。** 0.4.1 和 0.4.2 用目标 rc 声明重新 `tsc` 后 `lib/` 都逐字节未变，说明消费的 API 签名没变（依赖自身的 `.d.ts` 有重构，如 dsh-tools 把 types 拆成多个子模块，但不影响本插件产物与类型面）。没有 diff 就不要硬编一个"升级"改动；把力气花在版本声明、lockfile 和验证证据上。
+- **复算门禁要用对树、对版本的 semver。** npm 自带的 semver 7.8.1 对 `satisfies('0.2.1-rc.5', '^0.2.1', { includePrerelease: true })` 返回 `true`，宿主自带的 7.8.6 返回 `false`；0.2.2-rc.3 源码树内置的是 7.8.5（与宿主不同树，实测同样返回 `false`）。拿错版本会得出"`^0.2.1` 能过门"的错误结论。宿主自带的 semver 可以用 `createRequire(<dsh>/lib/bin.js)` 解析到。
+- **host 工具插件的 rc 升级通常只是依赖对齐。** 0.4.1、0.4.2 和 0.4.3 三次升级（rc.5 / 0.2.2-rc.1 / 0.2.2-rc.3）用目标 rc 声明重新 `tsc` 后 `lib/` 都逐字节未变，说明消费的 API 签名没变（依赖自身的 `.d.ts` 有重构，如 dsh-tools 把 types 拆成多个子模块，但不影响本插件产物与类型面）。没有 diff 就不要硬编一个"升级"改动；把力气花在版本声明、lockfile 和验证证据上。
+- **pnpm 11 的 release-age 用一次性参数解决，不新增配置文件。** 刚发布的预发布版可能落在默认 1440 分钟窗口内（0.4.3 安装时 rc.3 才发布约 1433 分钟），显式 `pnpm install --config.minimumReleaseAge=0 --store-dir=.pnpm-cache/v11` 最稳；指南给的另一条路是在 `pnpm-workspace.yaml` 写 `minimumReleaseAgeExclude`，本仓为少维护一个文件没采用。**别断言"不关窗口就装不上"**——默认处理可能自动加 exclude 后继续，也可能在 strict 模式下中止，本机没有实跑无参数对照。**装完必须 grep `pnpm-lock.yaml` 确认解析到目标 rc**（0.4.3 连整条 dsh 闭包都对齐了），不要靠 install 日志的 `+` 行猜测。
+- **门禁实算优先用目标 rc 源码树自带的 `app-boot/lib/index.js`。** 该树（发布源）里 `evaluatePluginCompatibility` 与其内置 semver 7.8.5 就是目标版本的实现，显式传目标运行时版本即可，不需要等宿主升级；但它是**源码树的 lib**，0.4.3 没有安装或运行 rc.3 宿主，别把"导入树里的 lib 实算"说成"在 rc.3 宿主上验证过"。对照组至少要有一个**精确旧 peer**（`0.2.2-rc.1` 在 rc.3 上必须被拒），只放"低于下限的运行时"不足以证明门不恒真。
+- **远端操作一律走 ssh443 URL + `GIT_SSH_COMMAND`。** 本机 22 端口现在报的是系统 ssh 配置权限错误（`Bad owner or permissions on /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf`）而不是 `Connection reset`，两种症状都要降级到 `ssh://git@ssh.github.com:443/<owner>/<repo>.git` 的 `ls-remote` / `push`；不带 `GIT_SSH_COMMAND` 的 `fetch` / `ls-remote` 一律失败。
+- **npm 发布后复核要换新缓存目录并加 `--prefer-online`。** packument 有缓存，`pnpm view` 不带该参数看到的可能是旧版本，不能据此判定发布失败或成功。
 
 ## 6. 诚实边界
 
