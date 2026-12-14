@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.4] - 2026-12-14
+
+### Changed
+- Pin the four DSH dev dependencies to `0.3.0-rc.1`, cordis to `4.2.0` and schemastery to `3.20.0`; regenerate the tracked `pnpm-lock.yaml` with the release-age override and a writable local store.
+- Change all four DSH peers to `^0.2.2-rc.1 || ^0.3.0-rc.1`. The former `^0.2.1-rc.1` range does not admit `0.3.0-rc.1`; support now starts at `0.2.2-rc.1`. Cordis and schemastery peer ranges remain wide and unchanged.
+- Update the custom-composition note to `tool-registry-native` and describe directory changes through Host actions on DSH `0.3.0-rc.1`.
+
+### Compatibility
+- [Executed] On Node `v26.15.0`, `pnpm test` rebuilds the plugin with the target declarations and passes 9/9 smoke tests; `pnpm peers check` reports no issues. Source code is unchanged and all four rebuilt `lib/` files are byte-identical to 0.4.3. The lockfile contains no old `0.2.x` DSH resolutions.
+- [Executed] The real `evaluatePluginCompatibility` from an isolated local install of `@deepseek-ai/dsh-app-boot@0.3.0-rc.1` accepts runtimes `0.3.0-rc.1`, `0.2.2-rc.1` and `0.2.2-rc.3`; rejects `0.2.1-rc.5` and `0.2.0-rc.2`; and rejects all three controls (exact old peer, exact old engine, exact target engine at the old runtime).
+- [Source] This Host tool uses none of the guide's removed registry, client or subagent APIs. The target Host requires Node `^24.22.3 || >=26.13.1`.
+- [Unverified] Smoke tests use a fake cordis context. Live mounting and `list_directory` after a Host directory change on `0.3.0-rc.1` remain to be tested.
+
 ## [0.4.3] - 2026-11-14
 
 ### Changed
@@ -149,6 +162,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MIT License
 - README in English and Chinese
 
+[0.4.4]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.0...v0.4.1

@@ -1,6 +1,6 @@
 # dsh-tool-list-dir
 
-**版本 0.4.3**
+**版本 0.4.4**
 
 [English](./README.md)
 
@@ -72,7 +72,7 @@ Use the list_directory tool — not shell commands like ls — to browse directo
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `path` | string | 是 | 要列出的目录，按会话**当前**工作目录解析（`working_directory` 执行 `cd` 后会随之变化），允许相对路径。 |
+| `path` | string | 是 | 要列出的目录，按会话**当前**工作目录解析，包含 Host 操作对目录的变更，允许相对路径。 |
 | `ignore` | string[] | 否 | 匹配条目**文件名（basename）**的 glob 模式。`*` 和 `?` 是仅有的通配符，其余字符一律按字面量处理。匹配到的条目会被略过。 |
 
 ```json
@@ -211,7 +211,11 @@ Directory /home/user/project is not empty. The ignore patterns hid 5 items.
 - `@deepseek-ai/dsh-working-directory`: 会话工作目录（解析相对 `path`）
 - `@deepseek-ai/schemastery`: 配置 schema 验证
 
-要求 DSH `0.2.1-rc.1` 或更晚的 `0.2.x` 预发布运行时。已对着 `0.2.2-rc.3` 的声明做**构建与类型检查**；9/9 冒烟测试跑在重建后的 `lib/` 上、用的是假 cordis 上下文，并未加载 rc.3 宿主。已用 `0.2.2-rc.3` 源码树自带的兼容门函数、以运行时 `0.2.2-rc.3` 实算：本插件兼容。对照组符合预期 —— peer 精确钉 `0.2.2-rc.1` 在 `0.2.2-rc.3` 上被拒；任何早于 `0.2.1-rc.1` 的运行时（如 `0.2.1-alpha.5`、`0.2.0-rc.2`）会被门禁拒绝，其插件行因而会被禁用；而 `0.2.1-rc.5` 与 `0.2.2-rc.1` 运行时均通过。若把插件挂进自建 composition（而非默认 `dsh-base`），请保留执行器行（`tool-executor-native`）：否则工具注册了却没有执行器。DSH `0.2.2` 的 Node 下限仍是 `>=24.9.0`，构建请用 Node 24.9 或更新版本（本次发布在 Node v24.18.0 上构建）。
+DSH peer 范围为 `^0.2.2-rc.1 || ^0.3.0-rc.1`。[实跑] 已在 Node `v26.15.0` 上，对着 `0.3.0-rc.1`、cordis `4.2.0` 和 schemastery `3.20.0` 完成构建与类型检查。9 项冒烟测试全部通过，测试通过假 cordis 上下文调用重建后的 `lib/`；4 个产物文件与 0.4.3 逐字节相同。
+
+[实跑] 从独立目录安装的 `@deepseek-ai/dsh-app-boot@0.3.0-rc.1` 导入真实 `evaluatePluginCompatibility`：本插件在运行时 `0.3.0-rc.1`、`0.2.2-rc.1` 和 `0.2.2-rc.3` 均通过；低于新下限的 `0.2.1-rc.5` 和 `0.2.0-rc.2` 被拒。三个拒绝对照组也全部符合预期：精确旧 peer、精确旧 `engines.dsh`、精确目标 `engines.dsh` 配旧运行时。在不支持的宿主上，兼容门会禁用插件行或跳过其 bundle，具体取决于挂载方式。
+
+[源码] 自建 DSH `0.3.0-rc.1` 组合需要提供根工具注册表，例如 `tool-registry-native`（原 `tool-executor-native`）。目标宿主要求 Node `^24.22.3 || >=26.13.1`。相对路径仍通过 Host 工作目录服务解析；DSH `0.3.0-rc.1` 由 Host 操作改变目录，已移除 `working_directory` 模型工具。[未验证] 尚未在真实 `0.3.0-rc.1` 宿主上运行，包括改变目录后调用 `list_directory`。
 
 ## 开发
 
