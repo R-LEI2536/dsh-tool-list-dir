@@ -82,6 +82,14 @@
 - **远端操作一律走 ssh443 URL + `GIT_SSH_COMMAND`。** 本机 22 端口现在报的是系统 ssh 配置权限错误（`Bad owner or permissions on /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf`）而不是 `Connection reset`，两种症状都要降级到 `ssh://git@ssh.github.com:443/<owner>/<repo>.git` 的 `ls-remote` / `push`；不带 `GIT_SSH_COMMAND` 的 `fetch` / `ls-remote` 一律失败。
 - **npm 发布后复核要换新缓存目录并加 `--prefer-online`。** packument 有缓存，`pnpm view` 不带该参数看到的可能是旧版本，不能据此判定发布失败或成功。
 
+## 5a. 跨到 DSH 0.3.0 的升级经验
+
+- **跨 minor 必须重新算 peer。** `^0.2.1-rc.1` / `^0.2.2-rc.1` 的上界不到 `0.3.0-rc.1`。0.4.4 改用 `^0.2.2-rc.1 || ^0.3.0-rc.1`；[实跑] 目标 app-boot 接受 0.2.2-rc.1、0.2.2-rc.3 和 0.3.0-rc.1，低于新下限的旧运行时被拒。
+- **宽 peer 与开发底座分开检查。** [实跑] 目标 `dsh-tools@0.3.0-rc.1` 的 cordis peer 为 `~4.2.0`，所以本插件开发用 cordis 从 `4.1.0` 改为 `4.2.0`，schemastery 对齐 `3.20.0`；原有宽 peer 无需变化。以 `pnpm peers check` 和实际构建确认，不只改 DSH 包版本。
+- **先确认本次命令实际用哪个 Node。** 本轮默认 shell 是 `24.18.0`，已有 `26.15.0` 并不代表 shell 已切换。[实跑] 安装与测试显式使用 `26.15.0`；[源码] 目标宿主要求 `^24.22.3 || >=26.13.1`。
+- **目标源码树无产物时，隔离安装目标 app-boot。** [实跑] 本轮在忽略目录 `.pnpm-cache/gate` 安装 `@deepseek-ai/dsh-app-boot@0.3.0-rc.1`，没有改宿主/profile 或给插件新增运行依赖。真实门禁与三个拒绝对照组通过，仍不代表在新宿主上跑过插件。
+- **目录服务保留，模型工具可以被删除。** [源码] 目标卡片删除的是 `working_directory` 模型工具，`workingDirectory.ensure()` 仍可用于路径解析；自建组合的行名也从 `tool-executor-native` 改为 `tool-registry-native`。更新说明时应区分服务、工具和组合行。
+
 ## 6. 诚实边界
 
 DSH 的 `fs` 后端编译在宿主里，不在 `node_modules`，读不到实现。因此"我们的 `listDir` 比 qwen 快"**未经证实**；能证实的只有"本工具层不做串行 IO，且 `isConcurrencySafe: true`"。

@@ -1,6 +1,6 @@
 # dsh-tool-list-dir
 
-**Version 0.4.3**
+**Version 0.4.4**
 
 [中文](./README.zh.md)
 
@@ -83,7 +83,7 @@ These are per-call arguments, not plugin configuration.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `path` | string | yes | Directory to list, resolved against the session's **current** working directory (it follows `working_directory` `cd`). Relative paths are allowed. |
+| `path` | string | yes | Directory to list, resolved against the session's **current** working directory, including changes made through Host actions. Relative paths are allowed. |
 | `ignore` | string[] | no | Glob patterns matched against item **basenames**. `*` and `?` are the only wildcards; every other character is literal. Matching items are omitted. |
 
 ```json
@@ -222,7 +222,11 @@ These two cases are deliberately distinct. Without the second wording the model 
 - `@deepseek-ai/dsh-working-directory`: Session working directory (resolves a relative `path`)
 - `@deepseek-ai/schemastery`: Configuration schema validation
 
-Requires a DSH `0.2.1-rc.1` runtime or later `0.2.x` prerelease. **Built and typechecked** against the `0.2.2-rc.3` declarations; the 9/9 smoke tests run on the rebuilt `lib/` through a fake cordis context, so they do not load an rc.3 host. Verified with the `evaluatePluginCompatibility` function shipped by the `0.2.2-rc.3` source tree itself, evaluated at runtime `0.2.2-rc.3`: this manifest is compatible. The controls behave as they should — a peer pinned to exact `0.2.2-rc.1` is rejected at `0.2.2-rc.3`, and any runtime older than `0.2.1-rc.1` (e.g. `0.2.1-alpha.5` or `0.2.0-rc.2`) is rejected by the gate, so its profile row would be disabled — while `0.2.1-rc.5` and `0.2.2-rc.1` runtimes both pass. If you mount the plugin in a hand-built composition instead of `dsh-base`, keep an executor row (`tool-executor-native`): without one the tool is registered but has nothing to run it. DSH `0.2.2` keeps its Node floor at `>=24.9.0`, so build on Node 24.9 or newer (this release was built with Node v24.18.0).
+The DSH peer range is `^0.2.2-rc.1 || ^0.3.0-rc.1`. [Executed] Built and typechecked against `0.3.0-rc.1`, with cordis `4.2.0` and schemastery `3.20.0`, on Node `v26.15.0`. All 9 smoke tests pass on the rebuilt `lib/` through a fake cordis context; the four generated files are byte-identical to 0.4.3.
+
+[Executed] The real `evaluatePluginCompatibility` from an isolated local install of `@deepseek-ai/dsh-app-boot@0.3.0-rc.1` accepts this manifest at runtimes `0.3.0-rc.1`, `0.2.2-rc.1` and `0.2.2-rc.3`. It rejects `0.2.1-rc.5` and `0.2.0-rc.2`, which are below the new lower bound. All three rejection controls pass: an exact old peer, an exact old `engines.dsh`, and an exact target `engines.dsh` on the old runtime. On an unsupported host the compatibility gate disables the plugin row or skips its bundle, depending on how it is mounted.
+
+[Source] For a hand-built DSH `0.3.0-rc.1` composition, include a root tool registry such as `tool-registry-native` (formerly `tool-executor-native`). The target host requires Node `^24.22.3 || >=26.13.1`. Relative paths continue to use the Host working-directory service; in DSH `0.3.0-rc.1`, Host actions change that directory and the `working_directory` model tool has been removed. [Unverified] A live `0.3.0-rc.1` host run, including directory changes followed by `list_directory`, remains to be tested.
 
 ## Development
 

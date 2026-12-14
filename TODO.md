@@ -82,6 +82,29 @@
 - [x] 部署提醒记入文档：自建 composition（非默认 `dsh-base`）要确认执行器行 `tool-executor-native` 存在，否则工具无执行器（指南 §4.5）。
 - 收尾动作（本提交后执行）：push `main` 与 annotated tag `v0.4.3`；`npm publish` 0.4.3。
 
+## 4f. 升级 0.4.4（DSH 0.3.0-rc.1）
+
+依据：`/home/hive/projects/dsh-plugin_dev/deepseek-harness/DSH-0.3.0-rc.1-插件升级指南.md`，重点为 §3.1、§3.5、§4.5。
+
+| 必修项 | 涉及文件 | 证据 |
+|---|---|---|
+| §3.1 版本声明、§4.5 依赖对齐 | `package.json`、`pnpm-lock.yaml` | [实跑] 安装、锁文件核对、真实兼容门 |
+| §3.2 Client、§3.3–3.4 preset/bundle 语义 | `src/index.ts`、`cordis.patch.yml` | [源码] 无 Client 或 preset；patch 仅插入本插件行，无 DSH 包依赖 |
+| §3.5 工具注册和工作目录服务 | `src/index.ts`、`lib/`、`test/smoke.test.mjs` | [实跑] 目标类型构建及假上下文测试；[未验证] 真实宿主调用 |
+| §4.5 自建组合行名与 Node 下限 | 两个 README | [源码] 目标卡片和目标根清单 |
+
+- [x] [实跑] 在独立 worktree 分支升级，主工作区已有改动不混入本轮。
+- [x] [实跑] 四个 DSH devDeps 精确钉 `0.3.0-rc.1`；peer 改为 `^0.2.2-rc.1 || ^0.3.0-rc.1`。
+- [x] [实跑] 开发底座对齐 cordis `4.2.0` / schemastery `3.20.0`；原 peer `^4.0.5` / `^3.18.5` 保留。目标 `dsh-tools` 的 cordis peer 为 `~4.2.0`，旧 dev 钉 `4.1.0` 不满足；`pnpm peers check` 无问题。
+- [x] [实跑] Node `v26.15.0`、pnpm `11.28.5` 下执行 `pnpm install --config.minimumReleaseAge=0 --store-dir=.pnpm-cache/v11`；已跟踪锁文件全部 DSH 解析到 `0.3.0-rc.1`，无 `0.2.x` 版本。
+- [x] [实跑] `pnpm test`（pretest 先 `tsc`）9/9 通过；`src/` 无改动，四个重建产物 `git diff -- lib` 为空。
+- [x] [实跑] 隔离安装 `.pnpm-cache/gate` 内的 `app-boot@0.3.0-rc.1`，调用真实 `evaluatePluginCompatibility`：目标及 `0.2.2-rc.1` / `0.2.2-rc.3` 通过；`0.2.1-rc.5` / `0.2.0-rc.2` 被拒；精确旧 peer、精确旧 engine、精确目标 engine 配旧运行时三个对照组被拒。此结果不代表启动过新宿主。
+- [x] [实跑] 指南废弃符号在 `src/`、`test/`、`cordis.patch.yml` 扫描为 0：`tool-executor-native` / `tool-executor-ptc` / `setExecutor` / `createRunCodeTool` / `subagentModelSelectionPolicy` / `ROUTE_POLICY_KEY` / React 旧 API、类型和导入，以及旧工具注册表读取方法。[源码] 本插件只注册一个 Host 工具，无 Client、子代理、preset 或自建根注册表，因此不消费这些面；`ctx.fs.resolve` 保留，不属于被删除的 `ctx.tools.resolve`。
+- [x] [源码] 根据目标 `tool-registry-roots` 与 `working-directory-tool-removed` 卡片，README 写清 `tool-registry-native` 新行名、Host 改变目录及 Node `^24.22.3 || >=26.13.1`；服务 `workingDirectory.ensure` 仍由本插件调用。
+- [x] [实跑] 版本、CHANGELOG、双 README 和 LESSONS 同步到 0.4.4，并区分实跑与源码结论。
+- [ ] [未验证] 在真实 `0.3.0-rc.1` 宿主挂载，确认 `list_directory` 正常，并验证 Host 改变目录后的相对路径解析。
+- [ ] 提交、annotated tag、push 与 npm 发布；本轮成果先保留在 worktree，尚未发布。
+
 ## 5. 遗留
 - [ ] 修正 `CHANGELOG.md` 中引用的 `v0.1.0`、`v0.2.0`：这两个 tag 从不存在，对应的 compare 链接会 404。修法未定 —— 要么回溯补 tag，要么改掉链接指向。
 
