@@ -3,8 +3,6 @@ tutorial/
 ref_codes/
 
 # Local tooling state
-.reme/
-logs/
 .pnpm-cache/
 
 # Build artifacts
