@@ -1,6 +1,6 @@
 # dsh-tool-list-dir
 
-**Version 0.4.4**
+**Version 0.4.5**
 
 [中文](./README.zh.md)
 
@@ -222,11 +222,11 @@ These two cases are deliberately distinct. Without the second wording the model 
 - `@deepseek-ai/dsh-working-directory`: Session working directory (resolves a relative `path`)
 - `@deepseek-ai/schemastery`: Configuration schema validation
 
-The DSH peer range is `^0.2.2-rc.1 || ^0.3.0-rc.1`. [Executed] Built and typechecked against `0.3.0-rc.1`, with cordis `4.2.0` and schemastery `3.20.0`, on Node `v26.15.0`. All 9 smoke tests pass on the rebuilt `lib/` through a fake cordis context; the four generated files are byte-identical to 0.4.3.
+The DSH peer range is `^0.2.2-rc.1 || ^0.3.0-rc.2`. [Executed] Built and typechecked against `0.3.0-rc.2`, with cordis `4.2.0` and schemastery `3.20.0`, on Node `v26.15.0`. All 9 smoke tests pass on the rebuilt `lib/` through a fake cordis context; the four generated files are byte-identical to 0.4.4.
 
-[Executed] The real `evaluatePluginCompatibility` from an isolated local install of `@deepseek-ai/dsh-app-boot@0.3.0-rc.1` accepts this manifest at runtimes `0.3.0-rc.1`, `0.2.2-rc.1` and `0.2.2-rc.3`. It rejects `0.2.1-rc.5` and `0.2.0-rc.2`, which are below the new lower bound. All three rejection controls pass: an exact old peer, an exact old `engines.dsh`, and an exact target `engines.dsh` on the old runtime. On an unsupported host the compatibility gate disables the plugin row or skips its bundle, depending on how it is mounted.
+[Executed] The real `evaluatePluginCompatibility` from an isolated local install of `@deepseek-ai/dsh-app-boot@0.3.0-rc.2` accepts this manifest at runtimes `0.3.0-rc.2`, `0.2.2-rc.1` and `0.2.2-rc.3`. It rejects `0.2.1-rc.5` and `0.2.0-rc.2`, which are below the new lower bound. All three rejection controls pass: an exact old peer, an exact old `engines.dsh`, and an exact target `engines.dsh` on the old runtime. On an unsupported host the compatibility gate disables the plugin row or skips its bundle, depending on how it is mounted.
 
-[Source] For a hand-built DSH `0.3.0-rc.1` composition, include a root tool registry such as `tool-registry-native` (formerly `tool-executor-native`). The target host requires Node `^24.22.3 || >=26.13.1`. Relative paths continue to use the Host working-directory service; in DSH `0.3.0-rc.1`, Host actions change that directory and the `working_directory` model tool has been removed. [Unverified] A live `0.3.0-rc.1` host run, including directory changes followed by `list_directory`, remains to be tested.
+[Source] For a hand-built DSH `0.3.0-rc.2` composition, include a root tool registry such as `tool-registry-native` (formerly `tool-executor-native`). The target host requires Node `^24.22.3 || >=26.13.1`. Relative paths continue to use the Host working-directory service; in DSH `0.3.0-rc.2`, Host actions change that directory and the `working_directory` model tool has been removed. [Unverified] A live `0.3.0-rc.2` host run, including directory changes followed by `list_directory`, remains to be tested.
 
 ## Development
 

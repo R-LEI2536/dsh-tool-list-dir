@@ -105,6 +105,28 @@
 - [ ] [未验证] 在真实 `0.3.0-rc.1` 宿主挂载，确认 `list_directory` 正常，并验证 Host 改变目录后的相对路径解析。
 - [ ] 提交、annotated tag、push 与 npm 发布；本轮成果先保留在 worktree，尚未发布。
 
+## 4g. 升级 0.4.5（DSH 0.3.0-rc.2）
+
+依据：`/home/hive/projects/dsh-plugin_dev/deepseek-harness/DSH-0.3.0-rc.2-插件升级指南.md`，重点为 §3.1、§3.5、§4.5。
+
+| 必修项 | 涉及文件 | 证据 |
+|---|---|---|
+| §3.1 版本声明、§4.5 依赖对齐 | `package.json`、`pnpm-lock.yaml` | [实跑] 安装、锁文件核对、真实兼容门 |
+| §3.2 Client、§3.3–3.4 preset/bundle 语义 | `src/index.ts`、`cordis.patch.yml` | [源码] 无 Client 或 preset；patch 仅插入本插件行，无 DSH 包依赖 |
+| §3.5 工具注册和工作目录服务 | `src/index.ts`、`lib/`、`test/smoke.test.mjs` | [实跑] 目标类型构建及假上下文测试；[未验证] 真实宿主调用 |
+| §4.5 自建组合行名与 Node 下限 | 两个 README | [源码] 目标卡片和目标根清单 |
+
+- [x] [实跑] 分支改名为 `chore/dsh-0.3.0-rc.2`；0.4.4 已用于 rc.1 发布，因此本轮版本顺延为 0.4.5。
+- [x] [实跑] 四个 DSH devDeps 精确钉 `0.3.0-rc.2`；peer 改为 `^0.2.2-rc.1 || ^0.3.0-rc.2`。cordis `4.2.0` / schemastery `3.20.0` 保持不变，原 peer `^4.0.5` / `^3.18.5` 保留。
+- [x] [实跑] Node `v26.15.0`、pnpm `11.28.5` 下执行 `pnpm install --config.minimumReleaseAge=0 --store-dir=.pnpm-cache/v11`；已跟踪锁文件整条 DSH 闭包解析到 `0.3.0-rc.2`，`0.3.0-rc.1` 命中 0 次。
+- [x] [实跑] `pnpm test`（pretest 先 `tsc`）9/9 通过；`src/` 无改动，四个重建产物与 0.4.4 逐字节相同（`git diff -- lib` 为空）。
+- [x] [实跑] 隔离安装 `.pnpm-cache/gate` 内的 `app-boot@0.3.0-rc.2`，调用真实 `evaluatePluginCompatibility`：目标 `0.3.0-rc.2` 及 `0.2.2-rc.1` / `0.2.2-rc.3` 通过；`0.2.1-rc.5` / `0.2.0-rc.2` 被拒；精确旧 peer、精确旧 engine、精确目标 engine 配旧运行时三个对照组被拒。此结果不代表启动过新宿主。
+- [x] [实跑] 指南废弃符号在 `src/`、`test/`、`cordis.patch.yml` 扫描为 0：`tool-executor-native` / `tool-executor-ptc` / `setExecutor` / `createRunCodeTool` / `subagentModelSelectionPolicy` / `ROUTE_POLICY_KEY`、React 旧 API 与 `client-ui-primitives` / `client-ui-slots`。[源码] 本插件只注册一个 Host 工具，无 Client、子代理、preset 或自建根注册表，因此不消费这些面。
+- [x] [源码] 自建组合需提供 `tool-registry-native` 根工具注册表行；目标宿主要求 Node `^24.22.3 || >=26.13.1`。
+- [x] [实跑] 版本、CHANGELOG、双 README、TODO 和 LESSONS 同步到 0.4.5，并区分实跑与源码结论。
+- [ ] [未验证] 在真实 `0.3.0-rc.2` 宿主挂载，确认 `list_directory` 正常，并验证 Host 改变目录后的相对路径解析。
+- [ ] 提交、annotated tag、push 与 npm 发布；本轮成果先保留在 worktree，尚未发布。
+
 ## 5. 遗留
 - [ ] 修正 `CHANGELOG.md` 中引用的 `v0.1.0`、`v0.2.0`：这两个 tag 从不存在，对应的 compare 链接会 404。修法未定 —— 要么回溯补 tag，要么改掉链接指向。
 

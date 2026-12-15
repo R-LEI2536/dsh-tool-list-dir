@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.5] - 2026-12-15
+
+### Changed
+- [Executed] Pin the four DSH dev dependencies to `0.3.0-rc.2`; cordis stays at `4.2.0` and schemastery at `3.20.0`. Regenerate the tracked `pnpm-lock.yaml` with `pnpm install --config.minimumReleaseAge=0 --store-dir=.pnpm-cache/v11`; the whole `@deepseek-ai/dsh-*` closure resolves to `0.3.0-rc.2` and no `0.3.0-rc.1` resolution remains.
+- [Source] Change all four DSH peers to `^0.2.2-rc.1 || ^0.3.0-rc.2`. The previous `^0.3.0-rc.1` range already admitted `0.3.0-rc.2`, but `^0.3.0-rc.2` records the target rc as the 0.3.0 support floor; `0.3.0-rc.1` is no longer in the declared range. Cordis and schemastery peer ranges stay wide and unchanged.
+- [Executed] The 0.4.4 version was already released for DSH `0.3.0-rc.1`, so this alignment takes `0.4.5` instead of reusing `0.4.4`.
+- [Executed] `src/` is **unchanged**, and the rebuilt `lib/` is byte-identical to 0.4.4 (`git diff -- lib` is empty). [Source] The rc.1 -> rc.2 corridor changes are docs, CUA package moves and version bumps (upgrade guide §1.1-§1.2); the consumed API surface stayed the same. [Executed] The guide's removed/renamed symbol list (`tool-executor-native` / `tool-executor-ptc` / `setExecutor` / `createRunCodeTool` / `subagentModelSelectionPolicy` / `ROUTE_POLICY_KEY`, legacy React APIs and `client-ui-primitives` / `client-ui-slots`) was grepped across `src/`, `test/` and `cordis.patch.yml`: **zero matches**. [Source] This plugin only consumes `defineTool`, `ctx.tools.register`, `ctx.fs.resolve` / `listDir`, `ctx.systemPrompt.section` and `ctx.workingDirectory.ensure`, which the guide §3.5 records as intact.
+- [Source] Deployment note: a hand-built composition needs a root tool registry row such as `tool-registry-native` (formerly `tool-executor-native`); the target host requires Node `^24.22.3 || >=26.13.1` (upgrade guide §4.5, §1.4).
+
+### Compatibility
+- [Executed] On Node `v26.15.0`, `pnpm test` rebuilds the plugin with the `0.3.0-rc.2` declarations and passes 9/9 smoke tests; the rebuilt `lib/` is byte-identical to 0.4.4. `pnpm peers check` is clean.
+- [Executed] The real `evaluatePluginCompatibility` from an isolated `.pnpm-cache/gate` install of `@deepseek-ai/dsh-app-boot@0.3.0-rc.2` accepts this manifest at runtimes `0.3.0-rc.2`, `0.2.2-rc.1` and `0.2.2-rc.3`, and rejects `0.2.1-rc.5` and `0.2.0-rc.2`. All three controls are rejected: an exact old peer, an exact old `engines.dsh`, and an exact target `engines.dsh` at the old runtime.
+- [Source] This host tool uses none of the guide's removed registry, client or subagent APIs. [Unverified] A live mount and `list_directory` call on a `0.3.0-rc.2` host, including relative paths after a Host directory change, still remains to be tested.
+
 ## [0.4.4] - 2026-12-14
 
 ### Changed
@@ -162,6 +176,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MIT License
 - README in English and Chinese
 
+[0.4.5]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.1...v0.4.2
