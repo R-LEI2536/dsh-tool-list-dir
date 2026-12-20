@@ -127,6 +127,27 @@
 - [ ] [未验证] 在真实 `0.3.0-rc.2` 宿主挂载，确认 `list_directory` 正常，并验证 Host 改变目录后的相对路径解析。
 - [ ] 提交、annotated tag、push 与 npm 发布；本轮成果先保留在 worktree，尚未发布。
 
+## 4h. 升级 0.4.6（DSH 0.3.0-rc.4）
+
+依据：`/home/hive/projects/dsh-plugin_dev/deepseek-harness-dsh-v0.3.0-rc.2/DSH-0.3.0-rc.4-插件升级指南.md`，重点为 §3.2、§4.3、§6.1–§6.2。
+
+| 必修项 | 涉及文件 | 证据 |
+|---|---|---|
+| §3.2 版本声明与依赖对齐 | `package.json`、`pnpm-lock.yaml` | [实跑] 安装、锁文件核对 |
+| §4.3 无源码改动 | `src/index.ts`、`lib/` | [实跑] 目标声明下 typecheck/build；[源码] 指南 §4.3 API 未变 |
+| 文档同步 | `CHANGELOG.md`、`README.md`、`README.zh.md`、`TODO.md`、`LESSONS.md` | [实跑] 本轮更新 |
+| 兼容门 | manifest | [实跑] 隔离安装 `app-boot@0.3.0-rc.4` 实算 |
+
+- [x] [实跑] 在独立 worktree 分支 `dsh-0.3.0-rc4` 中升级；主工作区未改动。
+- [x] [实跑] 四个 DSH devDeps 精确钉 `0.3.0-rc.4`；cordis `4.2.0` → `4.2.1`，schemastery `3.20.0` → `3.20.1`；版本 `0.4.5` → `0.4.6`。
+- [x] [实跑] peer 保持 `^0.2.2-rc.1 || ^0.3.0-rc.2`，cordis/schemastery peer 范围不变；`pnpm peers check` 无问题。
+- [x] [实跑] Node `v26.15.0`、pnpm `11.28.5` 下执行 `pnpm install --config.minimumReleaseAge=0 --store-dir=.pnpm-cache/v11`；已跟踪锁文件整条 DSH 闭包解析到 `0.3.0-rc.4`，`0.3.0-rc.2` 命中 0 次。
+- [x] [实跑] `pnpm exec tsc --noEmit`、`pnpm run build`、`pnpm test` 全部成功；9/9 冒烟测试通过；`src/` 无改动，重建后的 `lib/` 与 0.4.5 逐字节相同。
+- [x] [实跑] 隔离安装 `.pnpm-cache/gate` 内的 `app-boot@0.3.0-rc.4`，调用真实 `evaluatePluginCompatibility`：目标 `0.3.0-rc.4` 与上一版 `0.3.0-rc.2` 通过；精确旧 peer、精确旧 engine、精确目标 engine 配旧运行时三个对照组均被拒。未启动 rc.4 宿主。
+- [x] [源码] 指南 §1.3/§4.3 记录的变更点为 `working-directory-context` 的 `required`、`tool-registry-native` 的 `allow` 和 CUA 默认值；本插件只消费 `defineTool`、`ctx.tools.register`、`ctx.fs.resolve`/`listDir`、`ctx.systemPrompt.section`、`ctx.workingDirectory.ensure`，不处理这些配置面。
+- [ ] [未验证] 在真实 `0.3.0-rc.4` 宿主挂载，确认 `list_directory` 正常，并验证 Host 改变目录后的相对路径解析。
+- [ ] 提交、annotated tag、push 与 npm 发布；本轮成果保留在 worktree，未提交、未发布。
+
 ## 5. 遗留
 - [ ] 修正 `CHANGELOG.md` 中引用的 `v0.1.0`、`v0.2.0`：这两个 tag 从不存在，对应的 compare 链接会 404。修法未定 —— 要么回溯补 tag，要么改掉链接指向。
 

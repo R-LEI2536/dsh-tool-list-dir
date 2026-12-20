@@ -92,6 +92,8 @@
 - **rc.1 → rc.2 仍是零源码改动。** [实跑] 目标 `app-boot@0.3.0-rc.2` 下四个 DSH devDeps 只抬常依赖版本，`tsc` 产物与 0.4.4 逐字节相同；指南 §1.1/§1.2 说明走廊主要是文档、CUA 搬家与版本号。不要为了“看起来在升级”改 `src/`。
 - **版本号以本仓既有 tag 为准。** 0.3.0-rc.2 指南给本插件写的目标版本是 0.4.4，但 0.4.4 已用于 rc.1 并打了 `v0.4.4`；本轮顺延为 0.4.5，避免复用已发布版本号。动手前先 `git tag --list "v*"` 对一遍。
 - **`^0.3.0-rc.2` 不再包含 `0.3.0-rc.1`。** 本轮按指南 §4.5 把 peer 设为 `^0.2.2-rc.1 || ^0.3.0-rc.2` 后，0.3.0-rc.1 宿主会被门禁拒绝；这是明确的支持下限调整，不是回归。
+- **rc.2 → rc.4 仍是零源码改动。** [实跑] 四个 DSH devDeps 精确抬到 `0.3.0-rc.4`，cordis / schemastery devDeps 对齐 `4.2.1` / `3.20.1`；`pnpm test` 9/9 通过，重建后的 `lib/` 与 0.4.5 逐字节相同。指南 §1.3/§4.3 的 `working-directory-context.required`、`tool-registry-native.allow` 和 CUA 默认值只影响 chat preset 与宿主默认行为，本插件不消费。不要为了“看起来在升级”改 `src/`。
+- **未装目标宿主也能用目标 `app-boot` 实算门禁。** [实跑] 在 `.pnpm-cache/gate` 安装 `@deepseek-ai/dsh-app-boot@0.3.0-rc.4`，给 skill 的 `compat-gate.mjs` 传一个仅作 `require` 锚点的 `--dsh-bin` 文件即可；这样不会误用 PATH 上或宿主旧版的 app-boot。`--dsh-bin` 的 `--version` 探测失败会被脚本忽略，不影响门禁。
 
 ## 6. 诚实边界
 

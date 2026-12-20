@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.6] - 2026-12-20
+
+### Changed
+- [Executed] Pin the four DSH dev dependencies to `0.3.0-rc.4`; move `@deepseek-ai/cordis` from `4.2.0` to `4.2.1` and `@deepseek-ai/schemastery` from `3.20.0` to `3.20.1`. Regenerate the tracked `pnpm-lock.yaml` with `pnpm install --config.minimumReleaseAge=0 --store-dir=.pnpm-cache/v11`; the whole `@deepseek-ai/dsh-*` closure resolves to `0.3.0-rc.4` and no `0.3.0-rc.2` resolution remains.
+- [Source] Keep all four DSH peers at `^0.2.2-rc.1 || ^0.3.0-rc.2`. The range still admits `0.3.0-rc.4`, and the cordis `^4.0.5` / schemastery `^3.18.5` peer ranges still cover `4.2.1` / `3.20.1`; no peer range changes.
+- [Executed] `src/` is unchanged, and the rebuilt `lib/` is byte-identical to 0.4.5 (`git diff -- lib` is empty). [Source] The rc.2 -> rc.4 corridor adds `working-directory-context` `required` and `tool-registry-native` `allow` (used by the official chat preset) and moves CUA defaults, but this plugin consumes only `defineTool`, `ctx.tools.register`, `ctx.fs.resolve` / `listDir`, `ctx.systemPrompt.section` and `ctx.workingDirectory.ensure`; the upgrade guide §1.3 and §4.3 record those surfaces as intact. [Executed] `tsc --noEmit` and `tsc` succeed against the rc.4 declarations, which closes the source-change question for this tree.
+
+### Compatibility
+- [Executed] On Node `v26.15.0` with pnpm `11.28.5`, `pnpm test` (which rebuilds via `tsc`) passes 9/9 smoke tests; `pnpm peers check` reports no issues; the four generated files are byte-identical to 0.4.5.
+- [Executed] The real `evaluatePluginCompatibility` from an isolated `.pnpm-cache/gate` install of `@deepseek-ai/dsh-app-boot@0.3.0-rc.4` accepts this manifest at target runtime `0.3.0-rc.4` and at previous runtime `0.3.0-rc.2`. All three controls are rejected at their intended runtime: an exact old peer, an exact old `engines.dsh`, and an exact target `engines.dsh` on the previous runtime. The app-boot package was imported only for this gate; no rc.4 host was started.
+- [Source] This host tool uses none of the guide's changed chat/CUA configuration surfaces. [Unverified] A live mount and `list_directory` call on a `0.3.0-rc.4` host, including relative paths after a Host directory change, still remain to be tested.
+
 ## [0.4.5] - 2026-12-15
 
 ### Changed
@@ -176,6 +188,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MIT License
 - README in English and Chinese
 
+[0.4.6]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.5...v0.4.6
 [0.4.5]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/R-LEI2536/dsh-tool-list-dir/compare/v0.4.2...v0.4.3
